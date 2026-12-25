@@ -24,6 +24,11 @@ Needs Chrome 145 or newer, or another Chromium browser of the same version, such
 1. Download this repository (**Code**, then **Download ZIP**) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder.
+4. Click **Details** on dark and make sure **Allow access to file URLs** is on. Browsers do not let an extension turn this on by itself.
+
+PDFs you drag into any tab, or open from your computer in the browser, now open in dark. Each file gets its own tab. To go back to the browser's own PDF viewer, turn off **Allow access to file URLs**.
+
+You can also drop several PDF, Word or PowerPoint files into the reader at once.
 
 Click the toolbar button to open the reader. If the current tab is a PDF, Word or PowerPoint file, that file opens. You can also right-click a link and choose **Open link in dark**.
 

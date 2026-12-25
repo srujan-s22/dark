@@ -21,7 +21,8 @@ dark does not store file names or document contents. Removing the extension dele
 
 - **Active tab:** when you click the toolbar button, dark reads the address of the current tab to see whether it is a document it can open.
 - **Context menus:** adds "Open link in dark" to the right-click menu for links.
-- **Website and file access (optional):** requested only when you open a document from a website or from a file address. It is used to download that document from its own website to your device. Your browser sends that website its usual cookies, so documents behind a login can open. You can remove this access at any time in the extension's settings.
+- **Local files:** if you turn on "Allow access to file URLs", PDFs you open from your computer in the browser open in dark. They are read on your device only.
+- **Website access (optional):** requested only when you open a document from a website. It is used to download that document from its own website to your device. Your browser sends that website its usual cookies, so documents behind a login can open. You can remove this access at any time in the extension's settings.
 
 ## Contact
 

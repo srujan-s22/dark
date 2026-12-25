@@ -25,7 +25,8 @@ MARK UP PDFS
 • Save an edited copy
 
 OPEN FILES YOUR WAY
-• Drop a file into the reader or choose one
+• Drag PDFs into any tab and each one opens in dark (turn on "Allow access to file URLs" in the extension's settings)
+• Drop several files into the reader to open each in its own tab
 • Click the toolbar button on a tab that shows a document
 • Right-click a link and choose "Open link in dark"
 
@@ -60,7 +61,9 @@ Adds one item, "Open link in dark", to the right-click menu for links.
 
 **Host permission justification**
 
-Host access is optional and is never requested at install. When the user opens a document from a website, the reader asks for access to that one website so it can download the document to the user's device. Documents can be on any website, such as a university course page, so the possible sites cannot be listed in advance. File access is used in the same way for documents opened from a file address.
+Local files (file:///*): when the user drags a PDF from their computer into the browser, a small script on that local PDF tab opens it in the reader, and the reader reads the file on the device. This works only after the user turns on "Allow access to file URLs".
+
+Websites: access is optional and is never requested at install. When the user opens a document from a website, the reader asks for access to that one website so it can download the document to the user's device. Documents can be on any website, such as a university course page, so the possible sites cannot be listed in advance.
 
 **Remote code:** No, I am not using remote code. All scripts and WebAssembly files are in the package.
 

@@ -1,4 +1,4 @@
-// Opens the document given as viewer.html?src=<address>.
+// Opens the document given as viewer.html?src=<encoded address>, or ?local=<file address as it is>.
 import {loadFile, note} from './app.js';
 
 const types = {
@@ -55,18 +55,15 @@ function askAccess(url) {
   const title = document.querySelector('#start h1');
   const hint = document.getElementById('hint');
   const before = [title.textContent, hint.textContent];
-  const local = url.protocol === 'file:';
   title.textContent = 'Allow access to open this file';
-  hint.textContent = local
-    ? 'dark needs your permission to read files on this computer.'
-    : 'dark needs your permission to download from ' + url.host + '.';
+  hint.textContent = 'dark needs your permission to download from ' + url.host + '.';
   const allow = document.createElement('button');
   allow.className = 'primary';
   allow.id = 'allow';
   allow.style.cssText = 'height:45px;min-width:170px;border-radius:10px;margin-bottom:12px';
   allow.textContent = 'Allow and open';
   allow.onclick = async () => {
-    const origins = [local ? 'file:///*' : url.protocol + '//' + url.hostname + '/*'];
+    const origins = [url.protocol + '//' + url.hostname + '/*'];
     if (!await chrome.permissions.request({origins}).catch(() => false)) return;
     allow.remove();
     [title.textContent, hint.textContent] = before;
@@ -77,7 +74,7 @@ function askAccess(url) {
 }
 
 async function open(url, mayAsk) {
-  note('Downloading file…', 0);
+  note(url.protocol === 'file:' ? 'Opening file…' : 'Downloading file…', 0);
   try {
     const file = await download(url.href);
     note();
@@ -86,15 +83,38 @@ async function open(url, mayAsk) {
     note();
     if (error.page) note('This link opens a web page, not a document.', 7000);
     else if (error.status) note('The website refused this file (' + error.message + '). Sign in there and try again.', 7000);
-    else if (url.protocol === 'file:' && !await chrome.extension.isAllowedFileSchemeAccess()) {
-      note('Turn on “Allow access to file URLs” in the extension’s details, or drop the file here.', 0);
+    else if (url.protocol === 'file:') {
+      note(await chrome.extension.isAllowedFileSchemeAccess()
+        ? 'Could not read this file. It may have been moved or deleted.'
+        : 'Turn on “Allow access to file URLs” in the extension’s settings, or drop the file here.', 0);
     }
     else if (mayAsk) askAccess(url);
     else note('Could not download this file. Download it in the browser, then drop it here.', 0);
   }
 }
 
-const source = new URLSearchParams(location.search).get('src');
+// Browsers let only the user turn on file access, so point to the switch while it is off.
+async function offerFileAccess() {
+  // Tabs opened for extra dropped files have no extension API. They already hold a document.
+  if (!chrome.extension || await chrome.extension.isAllowedFileSchemeAccess()) return;
+  const box = document.createElement('div');
+  box.id = 'fileAccess';
+  box.style.cssText = 'margin-top:28px;padding-top:22px;border-top:1px solid #2b2b2b;color:#acacac;font-size:14px;line-height:1.55;max-width:400px';
+  const text = document.createElement('p');
+  text.style.margin = '0 0 14px';
+  text.textContent = 'To open PDFs here when you drag them into any tab, turn on “Allow access to file URLs” in the extension’s settings.';
+  const button = document.createElement('button');
+  button.className = 'primary';
+  button.textContent = 'Open settings';
+  button.onclick = () => chrome.tabs.create({url: 'chrome://extensions/?id=' + chrome.runtime.id});
+  box.append(text, button);
+  document.getElementById('types').after(box);
+}
+offerFileAccess();
+
+const source = location.search.startsWith('?local=')
+  ? location.search.slice(7)
+  : new URLSearchParams(location.search).get('src');
 if (source && URL.canParse(source)) {
   const url = new URL(source);
   if (/^(https?|file):$/.test(url.protocol)) open(url, true);

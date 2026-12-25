@@ -310,9 +310,31 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)el.drop.hidden=true}
 window.addEventListener('drop',e=>{
   e.preventDefault();el.drop.hidden=true;
   if(document.querySelector('dialog[open]')||presenting)return;
-  const files=Array.from(e.dataTransfer.files);
-  loadFile(files.find(f=>formats.test(f.name))||files[0]);
+  loadFiles(Array.from(e.dataTransfer.files));
 });
+// Extra files each get a new tab. The new tab says when it is ready, then receives its file.
+const waiting=new Map();
+let receiving=location.hash==='#receive'&&!!window.opener;
+const tabOrigin=location.origin==='null'||location.protocol==='file:'?'*':location.origin;
+function loadFiles(files){
+  const list=files.filter(f=>formats.test(f.name)||f.type==='application/pdf');
+  if(list.length<2){loadFile(list[0]||files[0]);return}
+  if(!active&&!pending)loadFile(list.shift());
+  let blocked=0;
+  for(const file of list){
+    const tab=window.open(location.href.split(/[?#]/)[0]+'#receive');
+    if(tab)waiting.set(tab,file);else blocked++;
+  }
+  if(blocked)note('Allow pop-ups for this page to open '+blocked+' more '+(blocked===1?'file.':'files.'),0);
+}
+window.addEventListener('message',e=>{
+  if(e.data==='dark:ready'&&waiting.has(e.source)){
+    e.source.postMessage({darkFile:waiting.get(e.source)},tabOrigin);waiting.delete(e.source);
+  }else if(receiving&&e.source===window.opener&&e.data?.darkFile instanceof File){
+    receiving=false;window.opener=null;loadFile(e.data.darkFile);
+  }
+});
+if(location.hash==='#receive')history.replaceState(null,'',location.href.split('#')[0]);
 window.addEventListener('pagehide',remember);
 
 let idle;
@@ -2301,6 +2323,7 @@ el.viewer.addEventListener('pointerup',e=>{if(e.button===0&&mode==='browse')requ
 document.addEventListener('pointerdown',e=>{if(!el.selectHighlight.contains(e.target))el.selectHighlight.hidden=true});
 document.addEventListener('selectionchange',()=>{if(!selectedRange())el.selectHighlight.hidden=true});
 el.container.addEventListener('scroll',()=>{el.selectHighlight.hidden=true},{passive:true});
+if(receiving)window.opener.postMessage('dark:ready',tabOrigin);
 
 
 export {loadFile, note};

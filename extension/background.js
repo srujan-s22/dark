@@ -8,7 +8,8 @@ function openReader(tab, source) {
 // On a document tab the button opens that document; anywhere else it opens an empty reader.
 chrome.action.onClicked.addListener(tab => openReader(tab, tab.url && isDocument(tab.url) ? tab.url : ''));
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({reason}) => {
+  if (reason === 'install') openReader();
   chrome.contextMenus.create({
     id: 'open-link',
     title: 'Open link in dark',
